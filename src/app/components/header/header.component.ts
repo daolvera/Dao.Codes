@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, HostListener, signal } from '@angular/core';
 import { ThemeSwitcherComponent } from '../theme-switcher/theme-switcher.component';
 import { PROFILE } from '../../data/portfolio.data';
 
@@ -7,28 +7,26 @@ import { PROFILE } from '../../data/portfolio.data';
   standalone: true,
   imports: [ThemeSwitcherComponent],
   template: `
-    <header
-      class="fixed top-0 left-0 right-0 z-50 backdrop-blur-md border-b transition-all duration-300"
-      style="background-color: color-mix(in srgb, var(--bg-primary) 80%, transparent); border-color: var(--border-color);"
-    >
-      <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div class="flex justify-between items-center h-16">
-          <!-- Logo / Name -->
+    <header class="bar" [class.scrolled]="scrolled()">
+      <div class="wrap flex items-center justify-between h-16">
+        <a href="#top" class="font-mono text-sm font-medium tracking-tight">
+          dao<span style="color: var(--accent)">.</span>codes
+        </a>
+
+        <nav class="hidden md:flex items-center gap-7 text-sm">
+          <a href="#projects" class="nav">Projects</a>
+          <a href="#experience" class="nav">Experience</a>
+          <a href="#talks" class="nav">Talks</a>
+        </nav>
+
+        <div class="flex items-center gap-2">
           <a
-            href="#"
-            class="flex items-center gap-2 font-mono font-bold text-lg hover:text-primary transition-colors"
+            [href]="profile.resumeUrl"
+            target="_blank"
+            rel="noopener"
+            class="btn btn-ghost !py-1.5 !px-3.5 text-sm"
+            >Resume</a
           >
-            <span class="text-primary">&lt;</span>
-            <span>{{ profile.name.split(' ')[0] }}</span>
-            <span class="text-primary">/&gt;</span>
-          </a>
-
-          <!-- Navigation -->
-          <nav class="hidden md:flex items-center gap-8">
-            <a href="#projects" class="nav-link">Projects</a>
-          </nav>
-
-          <!-- Theme Switcher -->
           <app-theme-switcher />
         </div>
       </div>
@@ -36,33 +34,34 @@ import { PROFILE } from '../../data/portfolio.data';
   `,
   styles: [
     `
-      .nav-link {
-        position: relative;
-        font-weight: 500;
-        transition: color 0.2s ease;
+      .bar {
+        position: fixed;
+        inset: 0 0 auto 0;
+        z-index: 50;
+        border-bottom: 1px solid transparent;
+        transition: background-color 0.2s ease, border-color 0.2s ease;
       }
-
-      .nav-link:hover {
-        color: var(--color-primary);
+      .bar.scrolled {
+        background-color: color-mix(in srgb, var(--bg) 85%, transparent);
+        backdrop-filter: blur(10px);
+        border-color: var(--rule);
       }
-
-      .nav-link::after {
-        content: '';
-        position: absolute;
-        bottom: -4px;
-        left: 0;
-        width: 0;
-        height: 2px;
-        background-color: var(--color-primary);
-        transition: width 0.2s ease;
+      .nav {
+        color: var(--ink-soft);
+        transition: color 0.15s ease;
       }
-
-      .nav-link:hover::after {
-        width: 100%;
+      .nav:hover {
+        color: var(--ink);
       }
     `,
   ],
 })
 export class HeaderComponent {
   profile = PROFILE;
+  scrolled = signal(false);
+
+  @HostListener('window:scroll')
+  onScroll(): void {
+    this.scrolled.set(window.scrollY > 8);
+  }
 }
